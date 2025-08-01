@@ -1,0 +1,75 @@
+// Grafana Agent Flow configuration for Assistência Técnica SaaS
+// Coleta traces, logs e métricas e envia para Grafana Cloud
+
+// Receivers
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+  output {
+    traces  = otelcol.processor.batch.default.input
+    metrics = otelcol.processor.batch.default.input
+    logs    = otelcol.processor.batch.default.input
+  }
+}
+
+// Processors
+otelcol.processor.batch "default" {
+  output {
+    traces  = otelcol.processor.tenantprocessor.default.input
+    metrics = otelcol.processor.tenantprocessor.default.input
+    logs    = otelcol.processor.tenantprocessor.default.input
+  }
+}
+
+// Tenant processor - injeta header x-tenant-id em traces/logs
+otelcol.processor.tenantprocessor "default" {
+  output {
+    traces  = otelcol.exporter.otlp.tempo.input
+    metrics = otelcol.exporter.prometheusremotewrite.default.input
+    logs    = otelcol.exporter.loki.default.input
+  }
+}
+
+// Exporters
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = env("GRAFANA_CLOUD_URL") + "/tempo"
+    headers = {
+      "Authorization" = "Bearer " + env("GRAFANA_CLOUD_API_KEY")
+    }
+  }
+}
+
+prometheus.exporter.prometheusremotewrite "default" {
+  endpoint = env("GRAFANA_CLOUD_URL") + "/api/prom/push"
+  external_labels = {
+    "job" = "assistencia-tecnica"
+  }
+  headers = {
+    "Authorization" = "Bearer " + env("GRAFANA_CLOUD_API_KEY")
+  }
+}
+
+loki.source.file "default" {
+  targets = [
+    {
+      __path__ = "/var/log/containers/*.log",
+      job = "kubernetes-pods"
+    }
+  ]
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint = env("GRAFANA_CLOUD_URL") + "/loki/api/v1/push"
+  external_labels = {
+    "job" = "assistencia-tecnica"
+  }
+  headers = {
+    "Authorization" = "Bearer " + env("GRAFANA_CLOUD_API_KEY")
+  }
+} 

@@ -1,0 +1,18 @@
+version: v1
+managed:
+  enabled: true
+  go_package_prefix:
+    default: github.com/assistencia-tecnica/proto/gen/go
+plugins:
+  - name: es
+    out: gen/es
+    opt: target=ts
+  - name: connect-es
+    out: gen/es
+    opt: target=ts
+  - name: go
+    out: gen/go
+    opt: paths=source_relative
+  - name: python
+    out: gen/python
+    opt: python_package=assistencia_tecnica_proto 

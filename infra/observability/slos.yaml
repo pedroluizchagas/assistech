@@ -1,0 +1,379 @@
+# Service Level Objectives (SLOs) Configuration
+# Assistência Técnica SaaS
+
+version: '1.0'
+metadata:
+  name: 'assistencia-tecnica-slos'
+  description: 'SLOs for Assistência Técnica SaaS platform'
+  owner: 'SRE Team'
+  contact: 'sre@assistenciatecnica.com'
+
+# Availability SLOs
+availability:
+  # API BFF SLO
+  api_bff:
+    target: 99.9
+    window: 30d
+    description: 'API BFF availability target'
+    indicators:
+      - name: 'http_requests_total'
+        type: 'counter'
+        labels:
+          service: 'api-bff'
+          status: 'success'
+      - name: 'http_requests_total'
+        type: 'counter'
+        labels:
+          service: 'api-bff'
+          status: 'error'
+    error_budget: 0.1
+
+  # Inventory Service SLO
+  inventory_service:
+    target: 99.95
+    window: 30d
+    description: 'Inventory service availability target'
+    indicators:
+      - name: 'http_requests_total'
+        type: 'counter'
+        labels:
+          service: 'inventory-svc'
+          status: 'success'
+      - name: 'http_requests_total'
+        type: 'counter'
+        labels:
+          service: 'inventory-svc'
+          status: 'error'
+    error_budget: 0.05
+
+  # Billing Service SLO
+  billing_service:
+    target: 99.9
+    window: 30d
+    description: 'Billing service availability target'
+    indicators:
+      - name: 'http_requests_total'
+        type: 'counter'
+        labels:
+          service: 'billing-svc'
+          status: 'success'
+      - name: 'http_requests_total'
+        type: 'counter'
+        labels:
+          service: 'billing-svc'
+          status: 'error'
+    error_budget: 0.1
+
+  # Chat Service SLO
+  chat_service:
+    target: 99.8
+    window: 30d
+    description: 'Chat service availability target'
+    indicators:
+      - name: 'websocket_connections_total'
+        type: 'counter'
+        labels:
+          service: 'chat-svc'
+          status: 'success'
+      - name: 'websocket_connections_total'
+        type: 'counter'
+        labels:
+          service: 'chat-svc'
+          status: 'error'
+    error_budget: 0.2
+
+# Latency SLOs
+latency:
+  # API BFF Latency
+  api_bff_latency:
+    target: 200
+    window: 30d
+    description: 'API BFF 95th percentile latency target (ms)'
+    indicators:
+      - name: 'http_request_duration_seconds'
+        type: 'histogram'
+        labels:
+          service: 'api-bff'
+    percentile: 95
+    error_budget: 50
+
+  # Inventory Service Latency
+  inventory_service_latency:
+    target: 150
+    window: 30d
+    description: 'Inventory service 95th percentile latency target (ms)'
+    indicators:
+      - name: 'http_request_duration_seconds'
+        type: 'histogram'
+        labels:
+          service: 'inventory-svc'
+    percentile: 95
+    error_budget: 30
+
+  # Billing Service Latency
+  billing_service_latency:
+    target: 300
+    window: 30d
+    description: 'Billing service 95th percentile latency target (ms)'
+    indicators:
+      - name: 'http_request_duration_seconds'
+        type: 'histogram'
+        labels:
+          service: 'billing-svc'
+    percentile: 95
+    error_budget: 100
+
+  # Database Query Latency
+  database_latency:
+    target: 100
+    window: 30d
+    description: 'Database 95th percentile query latency target (ms)'
+    indicators:
+      - name: 'db_query_duration_seconds'
+        type: 'histogram'
+        labels:
+          service: 'postgresql'
+    percentile: 95
+    error_budget: 20
+
+# Throughput SLOs
+throughput:
+  # API BFF Throughput
+  api_bff_throughput:
+    target: 1000
+    window: 30d
+    description: 'API BFF requests per second target'
+    indicators:
+      - name: 'http_requests_total'
+        type: 'counter'
+        labels:
+          service: 'api-bff'
+    error_budget: 100
+
+  # Inventory Service Throughput
+  inventory_service_throughput:
+    target: 500
+    window: 30d
+    description: 'Inventory service requests per second target'
+    indicators:
+      - name: 'http_requests_total'
+        type: 'counter'
+        labels:
+          service: 'inventory-svc'
+    error_budget: 50
+
+# Error Rate SLOs
+error_rate:
+  # API BFF Error Rate
+  api_bff_error_rate:
+    target: 0.01
+    window: 30d
+    description: 'API BFF error rate target (1%)'
+    indicators:
+      - name: 'http_requests_total'
+        type: 'counter'
+        labels:
+          service: 'api-bff'
+          status: 'error'
+      - name: 'http_requests_total'
+        type: 'counter'
+        labels:
+          service: 'api-bff'
+    error_budget: 0.005
+
+  # Inventory Service Error Rate
+  inventory_service_error_rate:
+    target: 0.005
+    window: 30d
+    description: 'Inventory service error rate target (0.5%)'
+    indicators:
+      - name: 'http_requests_total'
+        type: 'counter'
+        labels:
+          service: 'inventory-svc'
+          status: 'error'
+      - name: 'http_requests_total'
+        type: 'counter'
+        labels:
+          service: 'inventory-svc'
+    error_budget: 0.002
+
+# Business SLOs
+business:
+  # Order Processing Time
+  order_processing_time:
+    target: 300
+    window: 30d
+    description: 'Order processing time target (seconds)'
+    indicators:
+      - name: 'order_processing_duration_seconds'
+        type: 'histogram'
+        labels:
+          service: 'inventory-svc'
+    percentile: 95
+    error_budget: 60
+
+  # Payment Processing Success Rate
+  payment_processing_success:
+    target: 99.5
+    window: 30d
+    description: 'Payment processing success rate target'
+    indicators:
+      - name: 'payment_processing_total'
+        type: 'counter'
+        labels:
+          service: 'billing-svc'
+          status: 'success'
+      - name: 'payment_processing_total'
+        type: 'counter'
+        labels:
+          service: 'billing-svc'
+    error_budget: 0.5
+
+# Alerting Rules
+alerts:
+  # Critical Alerts (PagerDuty)
+  critical:
+    - name: 'api_bff_availability_critical'
+      condition: 'availability < 99.0'
+      duration: '5m'
+      severity: 'critical'
+      notification:
+        type: 'pagerduty'
+        service: 'assistencia-tecnica-critical'
+
+    - name: 'database_latency_critical'
+      condition: 'latency > 500ms'
+      duration: '5m'
+      severity: 'critical'
+      notification:
+        type: 'pagerduty'
+        service: 'assistencia-tecnica-critical'
+
+  # Warning Alerts (Slack)
+  warning:
+    - name: 'api_bff_availability_warning'
+      condition: 'availability < 99.5'
+      duration: '10m'
+      severity: 'warning'
+      notification:
+        type: 'slack'
+        channel: '#sre-alerts'
+
+    - name: 'error_rate_warning'
+      condition: 'error_rate > 2%'
+      duration: '10m'
+      severity: 'warning'
+      notification:
+        type: 'slack'
+        channel: '#sre-alerts'
+
+# Dashboard Configuration
+dashboards:
+  - name: 'SLO Overview'
+    description: 'Overview of all SLOs and error budgets'
+    panels:
+      - title: 'Availability SLOs'
+        type: 'gauge'
+        targets:
+          - 'api_bff'
+          - 'inventory_service'
+          - 'billing_service'
+          - 'chat_service'
+
+      - title: 'Latency SLOs'
+        type: 'timeseries'
+        targets:
+          - 'api_bff_latency'
+          - 'inventory_service_latency'
+          - 'billing_service_latency'
+          - 'database_latency'
+
+      - title: 'Error Budget Burn Rate'
+        type: 'timeseries'
+        targets:
+          - 'api_bff_error_rate'
+          - 'inventory_service_error_rate'
+
+  - name: 'Business Metrics'
+    description: 'Business-critical SLOs and KPIs'
+    panels:
+      - title: 'Order Processing Time'
+        type: 'timeseries'
+        targets:
+          - 'order_processing_time'
+
+      - title: 'Payment Success Rate'
+        type: 'gauge'
+        targets:
+          - 'payment_processing_success'
+
+# Notification Channels
+notifications:
+  pagerduty:
+    - name: 'assistencia-tecnica-critical'
+      integration_key: '${PAGERDUTY_CRITICAL_KEY}'
+      escalation_policy: 'assistencia-tecnica-sre'
+
+    - name: 'assistencia-tecnica-warning'
+      integration_key: '${PAGERDUTY_WARNING_KEY}'
+      escalation_policy: 'assistencia-tecnica-devops'
+
+  slack:
+    - name: '#sre-alerts'
+      webhook_url: '${SLACK_WEBHOOK_URL}'
+      channel: 'sre-alerts'
+
+    - name: '#dev-alerts'
+      webhook_url: '${SLACK_WEBHOOK_URL}'
+      channel: 'dev-alerts'
+
+# Playbook Configuration
+playbooks:
+  - name: 'On-call 101'
+    description: 'Essential information for on-call engineers'
+    sections:
+      - title: 'Quick Start'
+        content: |
+          1. Check Grafana dashboards for SLO violations
+          2. Review recent deployments and changes
+          3. Check AWS CloudWatch for infrastructure issues
+          4. Verify database connectivity and performance
+          5. Check external service dependencies
+
+      - title: 'Common Issues'
+        content: |
+          - High latency: Check database performance and connection pools
+          - High error rate: Review recent code changes and logs
+          - Availability issues: Check ECS service health and scaling
+          - Payment failures: Verify Asaas webhook configuration
+
+      - title: 'Escalation Path'
+        content: |
+          1. On-call engineer (30 min response)
+          2. Senior SRE (1 hour response)
+          3. Engineering manager (2 hour response)
+          4. CTO (4 hour response)
+
+      - title: 'Useful Commands'
+        content: |
+          ```bash
+          # Check service health
+          curl -f http://localhost:3000/healthz
+
+          # Check database
+          aws rds describe-db-instances --db-instance-identifier assistencia-tecnica-db
+
+          # Check ECS services
+          aws ecs describe-services --cluster assistencia-tecnica --services api-bff inventory-svc billing-svc
+
+          # Check CloudWatch metrics
+          aws cloudwatch get-metric-statistics --namespace AWS/ECS --metric-name CPUUtilization
+          ```
+
+      - title: 'Contact Information'
+        content: |
+          - SRE Team: sre@assistenciatecnica.com
+          - Backend Team: backend@assistenciatecnica.com
+          - DevOps Team: devops@assistenciatecnica.com
+          - Emergency: +55 11 99999-9999

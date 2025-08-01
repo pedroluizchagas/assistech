@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+package assistencia_tecnica.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Tenant representa uma empresa de assistência técnica
+message Tenant {
+  string id = 1;
+  string name = 2;
+  string cnpj = 3;
+  string email = 4;
+  string phone = 5;
+  string address = 6;
+  TenantStatus status = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+enum TenantStatus {
+  TENANT_STATUS_UNSPECIFIED = 0;
+  TENANT_STATUS_ACTIVE = 1;
+  TENANT_STATUS_INACTIVE = 2;
+  TENANT_STATUS_SUSPENDED = 3;
+}
+
+// CreateTenantRequest - Requisição para criar um tenant
+message CreateTenantRequest {
+  string name = 1;
+  string cnpj = 2;
+  string email = 3;
+  string phone = 4;
+  string address = 5;
+}
+
+// CreateTenantResponse - Resposta da criação de tenant
+message CreateTenantResponse {
+  Tenant tenant = 1;
+}
+
+// GetTenantRequest - Requisição para buscar um tenant
+message GetTenantRequest {
+  string id = 1;
+}
+
+// GetTenantResponse - Resposta da busca de tenant
+message GetTenantResponse {
+  Tenant tenant = 1;
+}
+
+// ListTenantsRequest - Requisição para listar tenants
+message ListTenantsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+// ListTenantsResponse - Resposta da listagem de tenants
+message ListTenantsResponse {
+  repeated Tenant tenants = 1;
+  string next_page_token = 2;
+}
+
+// UpdateTenantRequest - Requisição para atualizar um tenant
+message UpdateTenantRequest {
+  string id = 1;
+  string name = 2;
+  string cnpj = 3;
+  string email = 4;
+  string phone = 5;
+  string address = 6;
+}
+
+// UpdateTenantResponse - Resposta da atualização de tenant
+message UpdateTenantResponse {
+  Tenant tenant = 1;
+}
+
+// DeleteTenantRequest - Requisição para deletar um tenant
+message DeleteTenantRequest {
+  string id = 1;
+}
+
+// DeleteTenantResponse - Resposta da deleção de tenant
+message DeleteTenantResponse {
+  bool success = 1;
+}
+
+// TenantService - Serviço para gerenciar tenants
+service TenantService {
+  rpc CreateTenant(CreateTenantRequest) returns (CreateTenantResponse);
+  rpc GetTenant(GetTenantRequest) returns (GetTenantResponse);
+  rpc ListTenants(ListTenantsRequest) returns (ListTenantsResponse);
+  rpc UpdateTenant(UpdateTenantRequest) returns (UpdateTenantResponse);
+  rpc DeleteTenant(DeleteTenantRequest) returns (DeleteTenantResponse);
+} 

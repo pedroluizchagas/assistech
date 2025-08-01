@@ -1,0 +1,225 @@
+syntax = "proto3";
+
+package assistencia_tecnica.inventory.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+option go_package = "github.com/assistencia-tecnica/proto/contracts/inventory/v1;inventoryv1";
+option java_package = "com.assistenciatecnica.inventory.v1";
+option java_multiple_files = true;
+
+// Service definition for Inventory Management
+service InventoryService {
+  // Create a new part
+  rpc CreatePart(CreatePartRequest) returns (CreatePartResponse);
+  
+  // Get a part by ID
+  rpc GetPart(GetPartRequest) returns (GetPartResponse);
+  
+  // List parts with pagination and filters
+  rpc ListParts(ListPartsRequest) returns (ListPartsResponse);
+  
+  // Update a part
+  rpc UpdatePart(UpdatePartRequest) returns (UpdatePartResponse);
+  
+  // Delete a part
+  rpc DeletePart(DeletePartRequest) returns (google.protobuf.Empty);
+  
+  // Get stock movements for a part
+  rpc GetStockMovements(GetStockMovementsRequest) returns (GetStockMovementsResponse);
+  
+  // Create stock movement
+  rpc CreateStockMovement(CreateStockMovementRequest) returns (CreateStockMovementResponse);
+  
+  // Get low stock alerts
+  rpc GetLowStockAlerts(GetLowStockAlertsRequest) returns (GetLowStockAlertsResponse);
+}
+
+// Part entity
+message Part {
+  string id = 1;
+  string tenant_id = 2;
+  string name = 3;
+  string description = 4;
+  string sku = 5;
+  string brand = 6;
+  string model = 7;
+  string category = 8;
+  string price = 9;
+  string cost = 10;
+  int32 stock = 11;
+  int32 min_stock = 12;
+  int32 max_stock = 13;
+  string location = 14;
+  string supplier = 15;
+  bool is_active = 16;
+  google.protobuf.Timestamp created_at = 17;
+  google.protobuf.Timestamp updated_at = 18;
+}
+
+// Stock Movement entity
+message StockMovement {
+  string id = 1;
+  string tenant_id = 2;
+  string part_id = 3;
+  StockMovementType type = 4;
+  int32 quantity = 5;
+  int32 previous_stock = 6;
+  int32 new_stock = 7;
+  string reason = 8;
+  string order_id = 9;
+  string user_id = 10;
+  google.protobuf.Timestamp created_at = 11;
+}
+
+// Stock Alert entity
+message StockAlert {
+  string id = 1;
+  string tenant_id = 2;
+  string part_id = 3;
+  StockAlertType type = 4;
+  string message = 5;
+  bool is_resolved = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp resolved_at = 8;
+}
+
+// Enums
+enum StockMovementType {
+  STOCK_MOVEMENT_TYPE_UNSPECIFIED = 0;
+  STOCK_MOVEMENT_TYPE_IN = 1;
+  STOCK_MOVEMENT_TYPE_OUT = 2;
+  STOCK_MOVEMENT_TYPE_ADJUSTMENT = 3;
+}
+
+enum StockAlertType {
+  STOCK_ALERT_TYPE_UNSPECIFIED = 0;
+  STOCK_ALERT_TYPE_LOW_STOCK = 1;
+  STOCK_ALERT_TYPE_OUT_OF_STOCK = 2;
+}
+
+// Request/Response messages
+message CreatePartRequest {
+  string tenant_id = 1;
+  string name = 2;
+  string description = 3;
+  string sku = 4;
+  string brand = 5;
+  string model = 6;
+  string category = 7;
+  string price = 8;
+  string cost = 9;
+  int32 stock = 10;
+  int32 min_stock = 11;
+  int32 max_stock = 12;
+  string location = 13;
+  string supplier = 14;
+}
+
+message CreatePartResponse {
+  Part part = 1;
+}
+
+message GetPartRequest {
+  string id = 1;
+  string tenant_id = 2;
+}
+
+message GetPartResponse {
+  Part part = 1;
+}
+
+message ListPartsRequest {
+  string tenant_id = 1;
+  string category = 2;
+  string brand = 3;
+  bool is_active = 4;
+  int32 page = 5;
+  int32 limit = 6;
+  string sort_by = 7;
+  string sort_order = 8;
+}
+
+message ListPartsResponse {
+  repeated Part parts = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 limit = 4;
+  int32 total_pages = 5;
+}
+
+message UpdatePartRequest {
+  string id = 1;
+  string tenant_id = 2;
+  string name = 3;
+  string description = 4;
+  string sku = 5;
+  string brand = 6;
+  string model = 7;
+  string category = 8;
+  string price = 9;
+  string cost = 10;
+  int32 stock = 11;
+  int32 min_stock = 12;
+  int32 max_stock = 13;
+  string location = 14;
+  string supplier = 15;
+  bool is_active = 16;
+}
+
+message UpdatePartResponse {
+  Part part = 1;
+}
+
+message DeletePartRequest {
+  string id = 1;
+  string tenant_id = 2;
+}
+
+message GetStockMovementsRequest {
+  string tenant_id = 1;
+  string part_id = 2;
+  StockMovementType type = 3;
+  google.protobuf.Timestamp from_date = 4;
+  google.protobuf.Timestamp to_date = 5;
+  int32 page = 6;
+  int32 limit = 7;
+}
+
+message GetStockMovementsResponse {
+  repeated StockMovement movements = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 limit = 4;
+  int32 total_pages = 5;
+}
+
+message CreateStockMovementRequest {
+  string tenant_id = 1;
+  string part_id = 2;
+  StockMovementType type = 3;
+  int32 quantity = 4;
+  string reason = 5;
+  string order_id = 6;
+  string user_id = 7;
+}
+
+message CreateStockMovementResponse {
+  StockMovement movement = 1;
+}
+
+message GetLowStockAlertsRequest {
+  string tenant_id = 1;
+  bool is_resolved = 2;
+  int32 page = 3;
+  int32 limit = 4;
+}
+
+message GetLowStockAlertsResponse {
+  repeated StockAlert alerts = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 limit = 4;
+  int32 total_pages = 5;
+} 

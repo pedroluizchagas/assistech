@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Part {
+  id          String   @id @default(uuid())
+  tenantId    String
+  name        String
+  description String?
+  sku         String   @unique
+  brand       String?
+  model       String?
+  category    String
+  price       Decimal  @db.Decimal(10, 2)
+  cost        Decimal  @db.Decimal(10, 2)
+  stock       Int      @default(0)
+  minStock    Int      @default(5)
+  maxStock    Int?
+  location    String?
+  supplier    String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("parts")
+  @@index([tenantId])
+  @@index([sku])
+  @@index([category])
+}
+
+model StockMovement {
+  id          String   @id @default(uuid())
+  tenantId    String
+  partId      String
+  type        String   // IN, OUT, ADJUSTMENT
+  quantity    Int
+  previousStock Int
+  newStock    Int
+  reason      String?
+  orderId     String?
+  userId      String?
+  createdAt   DateTime @default(now())
+
+  part        Part     @relation(fields: [partId], references: [id])
+
+  @@map("stock_movements")
+  @@index([tenantId])
+  @@index([partId])
+  @@index([createdAt])
+}
+
+model StockAlert {
+  id          String   @id @default(uuid())
+  tenantId    String
+  partId      String
+  type        String   // LOW_STOCK, OUT_OF_STOCK
+  message     String
+  isResolved  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  resolvedAt  DateTime?
+
+  part        Part     @relation(fields: [partId], references: [id])
+
+  @@map("stock_alerts")
+  @@index([tenantId])
+  @@index([partId])
+  @@index([isResolved])
+} 

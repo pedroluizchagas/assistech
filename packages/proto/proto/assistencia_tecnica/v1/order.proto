@@ -1,0 +1,122 @@
+syntax = "proto3";
+
+package assistencia_tecnica.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Order representa uma ordem de serviço
+message Order {
+  string id = 1;
+  string tenant_id = 2;
+  string customer_name = 3;
+  string customer_phone = 4;
+  string customer_email = 5;
+  string device_model = 6;
+  string device_brand = 7;
+  string device_imei = 8;
+  string problem_description = 9;
+  OrderStatus status = 10;
+  OrderPriority priority = 11;
+  string technician_id = 12;
+  string estimated_cost = 13;
+  string final_cost = 14;
+  google.protobuf.Timestamp created_at = 15;
+  google.protobuf.Timestamp updated_at = 16;
+  google.protobuf.Timestamp completed_at = 17;
+}
+
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  ORDER_STATUS_PENDING = 1;
+  ORDER_STATUS_IN_PROGRESS = 2;
+  ORDER_STATUS_WAITING_PARTS = 3;
+  ORDER_STATUS_COMPLETED = 4;
+  ORDER_STATUS_CANCELLED = 5;
+}
+
+enum OrderPriority {
+  ORDER_PRIORITY_UNSPECIFIED = 0;
+  ORDER_PRIORITY_LOW = 1;
+  ORDER_PRIORITY_MEDIUM = 2;
+  ORDER_PRIORITY_HIGH = 3;
+  ORDER_PRIORITY_URGENT = 4;
+}
+
+// CreateOrderRequest - Requisição para criar uma ordem
+message CreateOrderRequest {
+  string tenant_id = 1;
+  string customer_name = 2;
+  string customer_phone = 3;
+  string customer_email = 4;
+  string device_model = 5;
+  string device_brand = 6;
+  string device_imei = 7;
+  string problem_description = 8;
+  OrderPriority priority = 9;
+  string estimated_cost = 10;
+}
+
+// CreateOrderResponse - Resposta da criação de ordem
+message CreateOrderResponse {
+  Order order = 1;
+}
+
+// GetOrderRequest - Requisição para buscar uma ordem
+message GetOrderRequest {
+  string id = 1;
+  string tenant_id = 2;
+}
+
+// GetOrderResponse - Resposta da busca de ordem
+message GetOrderResponse {
+  Order order = 1;
+}
+
+// ListOrdersRequest - Requisição para listar ordens
+message ListOrdersRequest {
+  string tenant_id = 1;
+  OrderStatus status = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+}
+
+// ListOrdersResponse - Resposta da listagem de ordens
+message ListOrdersResponse {
+  repeated Order orders = 1;
+  string next_page_token = 2;
+}
+
+// UpdateOrderRequest - Requisição para atualizar uma ordem
+message UpdateOrderRequest {
+  string id = 1;
+  string tenant_id = 2;
+  OrderStatus status = 3;
+  string technician_id = 4;
+  string final_cost = 5;
+  string problem_description = 6;
+}
+
+// UpdateOrderResponse - Resposta da atualização de ordem
+message UpdateOrderResponse {
+  Order order = 1;
+}
+
+// DeleteOrderRequest - Requisição para deletar uma ordem
+message DeleteOrderRequest {
+  string id = 1;
+  string tenant_id = 2;
+}
+
+// DeleteOrderResponse - Resposta da deleção de ordem
+message DeleteOrderResponse {
+  bool success = 1;
+}
+
+// OrderService - Serviço para gerenciar ordens de serviço
+service OrderService {
+  rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
+  rpc GetOrder(GetOrderRequest) returns (GetOrderResponse);
+  rpc ListOrders(ListOrdersRequest) returns (ListOrdersResponse);
+  rpc UpdateOrder(UpdateOrderRequest) returns (UpdateOrderResponse);
+  rpc DeleteOrder(DeleteOrderRequest) returns (DeleteOrderResponse);
+} 

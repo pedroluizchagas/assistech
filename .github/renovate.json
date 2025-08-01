@@ -1,0 +1,396 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:base",
+    ":semanticCommits",
+    ":semanticCommitTypeAll(chore)",
+    ":semanticCommitScope(deps)"
+  ],
+  "schedule": ["before 6am on monday"],
+  "timezone": "America/Sao_Paulo",
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["patch", "minor"],
+      "matchCurrentVersion": "!/^0/",
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": true
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "assignees": ["@assistencia-tecnica/security-team"]
+    },
+    {
+      "matchPackagePatterns": ["^@nestjs/"],
+      "groupName": "nestjs packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@types/"],
+      "groupName": "types packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@playwright/"],
+      "groupName": "playwright packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^eslint"],
+      "groupName": "eslint packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^prettier"],
+      "groupName": "prettier packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@vitest/"],
+      "groupName": "vitest packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^turbo"],
+      "groupName": "turbo packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@sst/"],
+      "groupName": "sst packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^prisma"],
+      "groupName": "prisma packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@aws-sdk/"],
+      "groupName": "aws sdk packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@dnd-kit/"],
+      "groupName": "dnd-kit packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^tailwindcss"],
+      "groupName": "tailwind packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@trpc/"],
+      "groupName": "trpc packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^graphql"],
+      "groupName": "graphql packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^fastify"],
+      "groupName": "fastify packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^zod"],
+      "groupName": "zod packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^class-validator"],
+      "groupName": "validation packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^reflect-metadata"],
+      "groupName": "metadata packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^rxjs"],
+      "groupName": "rxjs packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^jest"],
+      "groupName": "jest packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^ts-"],
+      "groupName": "typescript packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@typescript-eslint/"],
+      "groupName": "typescript eslint packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^source-map-support"],
+      "groupName": "source map packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^supertest"],
+      "groupName": "testing packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^ts-jest"],
+      "groupName": "typescript jest packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^ts-loader"],
+      "groupName": "typescript loader packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^ts-node"],
+      "groupName": "typescript node packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^tsconfig-paths"],
+      "groupName": "typescript config packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^typescript"],
+      "groupName": "typescript core packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^vitest"],
+      "groupName": "vitest core packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@vitest/coverage-v8"],
+      "groupName": "vitest coverage packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@types/supertest"],
+      "groupName": "supertest types packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@types/node"],
+      "groupName": "node types packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@types/express"],
+      "groupName": "express types packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@types/jest"],
+      "groupName": "jest types packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@types/supertest"],
+      "groupName": "supertest types packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^eslint"],
+      "groupName": "eslint core packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^eslint-config-prettier"],
+      "groupName": "eslint prettier packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^eslint-plugin-prettier"],
+      "groupName": "eslint prettier plugin packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^prettier"],
+      "groupName": "prettier core packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@nestjs/cli"],
+      "groupName": "nestjs cli packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@nestjs/schematics"],
+      "groupName": "nestjs schematics packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@nestjs/testing"],
+      "groupName": "nestjs testing packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@prisma/client"],
+      "groupName": "prisma client packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^prisma"],
+      "groupName": "prisma core packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^aws-sdk"],
+      "groupName": "aws sdk v2 packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@aws-sdk/client-sns"],
+      "groupName": "aws sdk v3 sns packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@aws-sdk/client-dynamodb"],
+      "groupName": "aws sdk v3 dynamodb packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@aws-sdk/client-lambda"],
+      "groupName": "aws sdk v3 lambda packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^crypto"],
+      "groupName": "crypto packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@fastify/cors"],
+      "groupName": "fastify cors packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@fastify/helmet"],
+      "groupName": "fastify helmet packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@fastify/rate-limit"],
+      "groupName": "fastify rate limit packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@fastify/jwt"],
+      "groupName": "fastify jwt packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@fastify/websocket"],
+      "groupName": "fastify websocket packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^graphql-yoga"],
+      "groupName": "graphql yoga packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@trpc/server"],
+      "groupName": "trpc server packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@trpc/client"],
+      "groupName": "trpc client packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^tsx"],
+      "groupName": "tsx packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@vitest/coverage-v8"],
+      "groupName": "vitest coverage v8 packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@types/supertest"],
+      "groupName": "supertest types packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@playwright/test"],
+      "groupName": "playwright test packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^@types/node"],
+      "groupName": "node types packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^turbo"],
+      "groupName": "turbo core packages",
+      "automerge": true
+    },
+    {
+      "matchPackagePatterns": ["^typescript"],
+      "groupName": "typescript core packages",
+      "automerge": true
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "assignees": ["@assistencia-tecnica/security-team"],
+    "reviewers": ["@assistencia-tecnica/security-team"],
+    "automerge": false
+  },
+  "dependencyDashboard": true,
+  "dependencyDashboardTitle": "🤖 Renovate Dashboard",
+  "dependencyDashboardLabels": ["dependencies"],
+  "labels": ["dependencies", "renovate"],
+  "assignees": ["@assistencia-tecnica/devops-team"],
+  "reviewers": [
+    "@assistencia-tecnica/backend-team",
+    "@assistencia-tecnica/frontend-team"
+  ],
+  "commitMessagePrefix": "chore(deps):",
+  "commitMessageAction": "update",
+  "commitMessageTopic": "{{depName}}",
+  "commitMessageExtra": "to {{newVersion}}",
+  "prTitleTemplate": "{{commitMessagePrefix}} {{commitMessageAction}} {{commitMessageTopic}} {{commitMessageExtra}}",
+  "prBodyTemplate": "## 🤖 Automated Dependency Update\n\nThis PR was automatically created by [Renovate](https://github.com/renovatebot/renovate).\n\n### 📋 Changes\n\n{{#if isSingleUpdate}}\n- **{{depName}}**: {{currentVersion}} → {{newVersion}}\n{{else}}\n{{#each upgrades as |upgrade|}}\n- **{{upgrade.depName}}**: {{upgrade.currentVersion}} → {{upgrade.newVersion}}\n{{/each}}\n{{/if}}\n\n### 🔍 Details\n\n- **Type**: {{#if isSingleUpdate}}{{#if isMajor}}Major{{else if isMinor}}Minor{{else}}Patch{{/if}}{{else}}Mixed{{/if}}\n- **Automerge**: {{#if automerge}}✅ Enabled{{else}}❌ Disabled{{/if}}\n- **Security**: {{#if hasReleaseNotes}}🔒 Security update available{{else}}✅ No security issues{{/if}}\n\n### 🧪 Testing\n\n- [ ] Unit tests pass\n- [ ] Integration tests pass\n- [ ] E2E tests pass\n- [ ] Performance tests pass\n- [ ] Security scan passes\n\n### 📚 Release Notes\n\n{{#if hasReleaseNotes}}\n{{#each releases as |release|}}\n#### {{release.version}}\n\n{{#each release.changes as |change|}}\n- {{change}}\n{{/each}}\n\n{{/each}}\n{{else}}\nNo release notes available.\n{{/if}}\n\n### 🔗 Links\n\n- [Renovate Dashboard](https://github.com/assistencia-tecnica/saas/issues?q=is:open+is:issue+label:renovate)\n- [Security Policy](https://github.com/assistencia-tecnica/saas/security/policy)\n- [Contributing Guidelines](https://github.com/assistencia-tecnica/saas/blob/main/CONTRIBUTING.md)\n\n---\n\n*This PR was created by [Renovate](https://github.com/renovatebot/renovate).*",
+  "prConcurrentLimit": 10,
+  "prHourlyLimit": 5,
+  "repositories": ["assistencia-tecnica/saas"],
+  "onboarding": false,
+  "requireConfig": true,
+  "configMigration": true,
+  "repositoriesConfig": {
+    "assistencia-tecnica/saas": {
+      "description": "Assistência Técnica SaaS - Main Repository",
+      "defaultBranch": "main",
+      "protectedBranches": ["main", "develop"],
+      "requiredStatusChecks": ["ci", "test", "security"],
+      "requiredReviews": 2,
+      "dismissStaleReviews": true,
+      "requireCodeOwnerReviews": true,
+      "enforceAdmins": true,
+      "restrictions": {
+        "users": ["@assistencia-tecnica/security-team"],
+        "teams": [
+          "@assistencia-tecnica/backend-team",
+          "@assistencia-tecnica/frontend-team"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,819 @@
+openapi: 3.0.3
+info:
+  title: Assistência Técnica SaaS API
+  description: |
+    API completa para o sistema de Assistência Técnica SaaS.
+
+    ## Autenticação
+    Todas as requisições devem incluir:
+    - `Authorization: Bearer <JWT_TOKEN>`
+    - `x-tenant-id: <TENANT_ID>`
+
+    ## Multi-tenancy
+    O sistema utiliza isolamento por tenant. Cada tenant possui:
+    - Schema de banco separado
+    - Cache isolado
+    - Eventos separados
+
+    ## Rate Limiting
+    - 1000 requests/min por tenant
+    - 100 requests/min por usuário
+
+    ## Versioning
+    - Versão atual: v1
+    - Backward compatibility garantida
+    - Deprecation notices com 6 meses de antecedência
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: api@assistenciatecnica.com
+    url: https://docs.assistenciatecnica.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://api.assistenciatecnica.com/v1
+    description: Production server
+  - url: https://api-staging.assistenciatecnica.com/v1
+    description: Staging server
+  - url: http://localhost:3000/v1
+    description: Development server
+
+security:
+  - bearerAuth: []
+  - tenantAuth: []
+
+paths:
+  # Health Check
+  /healthz:
+    get:
+      summary: Health check
+      description: Verifica a saúde do sistema
+      tags:
+        - System
+      responses:
+        '200':
+          description: Sistema saudável
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: Sistema não saudável
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # Inventory Service
+  /parts:
+    get:
+      summary: Listar peças
+      description: Lista todas as peças do tenant
+      tags:
+        - Inventory
+      parameters:
+        - name: category
+          in: query
+          description: Filtrar por categoria
+          schema:
+            type: string
+        - name: brand
+          in: query
+          description: Filtrar por marca
+          schema:
+            type: string
+        - name: isActive
+          in: query
+          description: Filtrar por status ativo
+          schema:
+            type: boolean
+        - name: page
+          in: query
+          description: Número da página
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: limit
+          in: query
+          description: Itens por página
+          schema:
+            type: integer
+            default: 10
+            minimum: 1
+            maximum: 100
+        - name: sortBy
+          in: query
+          description: Campo para ordenação
+          schema:
+            type: string
+            enum: [name, sku, price, stock, createdAt]
+        - name: sortOrder
+          in: query
+          description: Ordem da ordenação
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+      responses:
+        '200':
+          description: Lista de peças
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartsListResponse'
+        '400':
+          description: Parâmetros inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Não autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Acesso negado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      summary: Criar peça
+      description: Cria uma nova peça no inventário
+      tags:
+        - Inventory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePartRequest'
+      responses:
+        '201':
+          description: Peça criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Part'
+        '400':
+          description: Dados inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Não autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Acesso negado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: SKU já existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /parts/{id}:
+    get:
+      summary: Obter peça
+      description: Obtém detalhes de uma peça específica
+      tags:
+        - Inventory
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID da peça
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Detalhes da peça
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Part'
+        '404':
+          description: Peça não encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    patch:
+      summary: Atualizar peça
+      description: Atualiza uma peça existente
+      tags:
+        - Inventory
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID da peça
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePartRequest'
+      responses:
+        '200':
+          description: Peça atualizada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Part'
+        '404':
+          description: Peça não encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      summary: Excluir peça
+      description: Remove uma peça do inventário
+      tags:
+        - Inventory
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID da peça
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Peça excluída com sucesso
+        '404':
+          description: Peça não encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /parts/stock/low:
+    get:
+      summary: Alertas de estoque baixo
+      description: Lista peças com estoque abaixo do mínimo
+      tags:
+        - Inventory
+      responses:
+        '200':
+          description: Lista de alertas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAlertsResponse'
+
+  /stock/movements:
+    get:
+      summary: Movimentações de estoque
+      description: Lista movimentações de estoque
+      tags:
+        - Inventory
+      parameters:
+        - name: partId
+          in: query
+          description: Filtrar por peça
+          schema:
+            type: string
+            format: uuid
+        - name: type
+          in: query
+          description: Tipo de movimentação
+          schema:
+            type: string
+            enum: [IN, OUT, ADJUSTMENT]
+        - name: fromDate
+          in: query
+          description: Data inicial
+          schema:
+            type: string
+            format: date-time
+        - name: toDate
+          in: query
+          description: Data final
+          schema:
+            type: string
+            format: date-time
+        - name: page
+          in: query
+          description: Número da página
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          description: Itens por página
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Lista de movimentações
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovementsResponse'
+
+    post:
+      summary: Criar movimentação
+      description: Cria uma nova movimentação de estoque
+      tags:
+        - Inventory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStockMovementRequest'
+      responses:
+        '201':
+          description: Movimentação criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovement'
+
+  # Billing Service
+  /webhooks/asaas:
+    post:
+      summary: Webhook Asaas
+      description: Endpoint para receber webhooks do Asaas
+      tags:
+        - Billing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AsaasWebhookPayload'
+      responses:
+        '200':
+          description: Webhook processado com sucesso
+        '400':
+          description: Payload inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Assinatura inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token obtido via Cognito
+    tenantAuth:
+      type: apiKey
+      in: header
+      name: x-tenant-id
+      description: ID do tenant para isolamento de dados
+
+  schemas:
+    # Health Check
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, unhealthy]
+        timestamp:
+          type: string
+          format: date-time
+        version:
+          type: string
+        uptime:
+          type: number
+        services:
+          type: object
+          properties:
+            database:
+              type: string
+              enum: [healthy, unhealthy]
+            redis:
+              type: string
+              enum: [healthy, unhealthy]
+            external:
+              type: string
+              enum: [healthy, unhealthy]
+
+    # Error Response
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        code:
+          type: string
+        details:
+          type: object
+        timestamp:
+          type: string
+          format: date-time
+        requestId:
+          type: string
+
+    # Part Entity
+    Part:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenantId:
+          type: string
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        sku:
+          type: string
+          pattern: '^[A-Z0-9-]+$'
+        brand:
+          type: string
+          maxLength: 50
+        model:
+          type: string
+          maxLength: 50
+        category:
+          type: string
+          maxLength: 50
+        price:
+          type: string
+          pattern: '^\d+(\.\d{1,2})?$'
+        cost:
+          type: string
+          pattern: '^\d+(\.\d{1,2})?$'
+        stock:
+          type: integer
+          minimum: 0
+        minStock:
+          type: integer
+          minimum: 0
+        maxStock:
+          type: integer
+          minimum: 0
+        location:
+          type: string
+          maxLength: 100
+        supplier:
+          type: string
+          maxLength: 100
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - tenantId
+        - name
+        - sku
+        - category
+        - price
+        - cost
+        - stock
+        - minStock
+        - isActive
+        - createdAt
+        - updatedAt
+
+    # Create Part Request
+    CreatePartRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        sku:
+          type: string
+          pattern: '^[A-Z0-9-]+$'
+        brand:
+          type: string
+          maxLength: 50
+        model:
+          type: string
+          maxLength: 50
+        category:
+          type: string
+          maxLength: 50
+        price:
+          type: string
+          pattern: '^\d+(\.\d{1,2})?$'
+        cost:
+          type: string
+          pattern: '^\d+(\.\d{1,2})?$'
+        stock:
+          type: integer
+          minimum: 0
+          default: 0
+        minStock:
+          type: integer
+          minimum: 0
+          default: 5
+        maxStock:
+          type: integer
+          minimum: 0
+        location:
+          type: string
+          maxLength: 100
+        supplier:
+          type: string
+          maxLength: 100
+      required:
+        - name
+        - sku
+        - category
+        - price
+        - cost
+
+    # Update Part Request
+    UpdatePartRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        sku:
+          type: string
+          pattern: '^[A-Z0-9-]+$'
+        brand:
+          type: string
+          maxLength: 50
+        model:
+          type: string
+          maxLength: 50
+        category:
+          type: string
+          maxLength: 50
+        price:
+          type: string
+          pattern: '^\d+(\.\d{1,2})?$'
+        cost:
+          type: string
+          pattern: '^\d+(\.\d{1,2})?$'
+        stock:
+          type: integer
+          minimum: 0
+        minStock:
+          type: integer
+          minimum: 0
+        maxStock:
+          type: integer
+          minimum: 0
+        location:
+          type: string
+          maxLength: 100
+        supplier:
+          type: string
+          maxLength: 100
+        isActive:
+          type: boolean
+
+    # Parts List Response
+    PartsListResponse:
+      type: object
+      properties:
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Part'
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+
+    # Stock Movement
+    StockMovement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenantId:
+          type: string
+        partId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [IN, OUT, ADJUSTMENT]
+        quantity:
+          type: integer
+        previousStock:
+          type: integer
+        newStock:
+          type: integer
+        reason:
+          type: string
+          maxLength: 200
+        orderId:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - tenantId
+        - partId
+        - type
+        - quantity
+        - previousStock
+        - newStock
+        - createdAt
+
+    # Create Stock Movement Request
+    CreateStockMovementRequest:
+      type: object
+      properties:
+        partId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [IN, OUT, ADJUSTMENT]
+        quantity:
+          type: integer
+        reason:
+          type: string
+          maxLength: 200
+        orderId:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+      required:
+        - partId
+        - type
+        - quantity
+
+    # Stock Movements Response
+    StockMovementsResponse:
+      type: object
+      properties:
+        movements:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockMovement'
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+
+    # Stock Alert
+    StockAlert:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenantId:
+          type: string
+        partId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [LOW_STOCK, OUT_OF_STOCK]
+        message:
+          type: string
+        isResolved:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        resolvedAt:
+          type: string
+          format: date-time
+
+    # Stock Alerts Response
+    StockAlertsResponse:
+      type: object
+      properties:
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockAlert'
+        total:
+          type: integer
+
+    # Asaas Webhook Payload
+    AsaasWebhookPayload:
+      type: object
+      properties:
+        event:
+          type: string
+          enum:
+            [
+              PAYMENT_RECEIVED,
+              PAYMENT_OVERDUE,
+              SUBSCRIPTION_ACTIVATED,
+              SUBSCRIPTION_CANCELLED,
+            ]
+        payment:
+          type: object
+          properties:
+            id:
+              type: string
+            status:
+              type: string
+            customer:
+              type: string
+            value:
+              type: number
+            dueDate:
+              type: string
+              format: date-time
+        subscription:
+          type: object
+          properties:
+            id:
+              type: string
+            status:
+              type: string
+            customer:
+              type: string
+            value:
+              type: number
+        customer:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            email:
+              type: string
+              format: email
+      required:
+        - event
+
+tags:
+  - name: System
+    description: Endpoints do sistema
+  - name: Inventory
+    description: Gestão de inventário
+  - name: Billing
+    description: Processamento de pagamentos
+  - name: Orders
+    description: Gestão de ordens de serviço
+  - name: Users
+    description: Gestão de usuários
+  - name: Tenants
+    description: Gestão de tenants

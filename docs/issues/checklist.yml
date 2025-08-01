@@ -1,0 +1,65 @@
+ADD_ISSUES:
+  - title: "S-1: inventory-svc scaffolding"
+    body: |
+      Gere o microserviço **inventory-svc** em NestJS:
+      • Esquema Prisma (multi-tenant)  
+      • Commands/Queries/Events CQRS  
+      • CRUD Peças + alerta stock-low  
+      • Testes Vitest ≥90 %  
+      • Transactional Outbox (Prisma ↔ SNS)  
+    labels: ["sprint:S-1", "service:inventory", "type:feat"]
+    milestone: "MVP v0.2-beta"
+    assignees: ["<seu-usuario>"]
+
+  - title: "S-1: billing-svc webhook + events"
+    body: |
+      Implementar webhook Asaas:  
+      • Rota POST /webhook/asaas (idempotente + HMAC)  
+      • Eventos SNS TenantBillingPaid / TenantBillingFailed  
+      • Integração Lambda billing-blocker  
+    labels: ["sprint:S-1", "service:billing", "type:feat"]
+    milestone: "MVP v0.2-beta"
+
+  - title: "S-1: tenant Cognito setup"
+    body: |
+      Criar **AuthStack** (UserPool, AppClient, grupos OWNER/MANAGER/TECH)  
+      • Output env (COGNITO_USER_POOL_ID, …)  
+      • Pós-confirmação Lambda que grava custom:tenantId  
+    labels: ["sprint:S-1", "infra", "type:feat"]
+    milestone: "MVP v0.2-beta"
+
+  - title: "S-1: Grafana Agent Flow wiring"
+    body: |
+      Wire OTLP → Grafana Cloud:  
+      • Vars PROM_REMOTE_WRITE_URL/USER/PASS via SST  
+      • Commit dashboard `docs/dashboards/ecs-otel.json`  
+      • Validar label tenant_id nas métricas  
+    labels: ["sprint:S-1", "observability", "type:chore"]
+    milestone: "MVP v0.2-beta"
+
+  - title: "S-2: KanbanBoard React component"
+    body: |
+      Construir `<KanbanBoard />` (dnd-kit + TanStack Query):  
+      • Colunas Criada / Em reparo / Pronta / Entregue  
+      • tRPC hooks list/update  
+      • Storybook + testes React-Testing-Library  
+    labels: ["sprint:S-2", "frontend", "type:feat"]
+    milestone: "MVP v0.2-beta"
+
+  - title: "S-2: Auth middleware api-bff"
+    body: |
+      Plugin Fastify:  
+      • Valida JWT Cognito (sub, tenantId, groups)  
+      • Decorator @RequiresRole  
+      • Testes unitários p/ rotas protegidas  
+    labels: ["sprint:S-2", "backend", "type:feat"]
+    milestone: "MVP v0.2-beta"
+
+  - title: "S-2: CI/CD hardening"
+    body: |
+      • Codecov badge README  
+      • Trivy falha em HIGH severity  
+      • Docker buildx amd64/arm64  
+      • Deploy prod com aprovação manual  
+    labels: ["sprint:S-2", "ci-cd", "type:chore"]
+    milestone: "MVP v0.2-beta"

@@ -1,0 +1,24 @@
+{
+  "name": "@assistencia-tecnica/proto",
+  "version": "1.0.0",
+  "description": "Protocol Buffers definitions for Assistência Técnica SaaS",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "buf generate",
+    "clean": "rm -rf dist",
+    "lint": "buf lint",
+    "format": "buf format -w",
+    "test": "echo 'No tests for proto package'"
+  },
+  "devDependencies": {
+    "@bufbuild/protobuf": "^2.6.2",
+    "@bufbuild/protoc-gen-es": "^2.6.2",
+    "@bufbuild/protoc-gen-connect-es": "^0.13.0",
+    "buf": "^0.1.1"
+  },
+  "files": [
+    "dist",
+    "gen"
+  ]
+}
